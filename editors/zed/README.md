@@ -50,6 +50,6 @@ Select **CoD Dark** with `theme selector: toggle`. No `theme_overrides` are need
 
 ## Check grammar changes
 
-Open [`showcase.cod`](https://github.com/complyue/cod-project/blob/main/toolchain/syntax/showcase.cod) for ordinary CoD and [`weirdo.cod`](https://github.com/complyue/cod-project/blob/main/toolchain/syntax/weirdo.cod) for edge cases such as `#` in strings, `//` versus `/`, contextual words used as names, and type arguments versus indexing across comments. The galleries and TextMate grammar remain in [`cod-project/toolchain/syntax`](https://github.com/complyue/cod-project/tree/main/toolchain/syntax).
+Open [`showcase.cod`](https://github.com/e-wrks/cod-lang/blob/main/examples/syntax/showcase.cod) for ordinary CoD and [`weirdo.cod`](https://github.com/e-wrks/cod-lang/blob/main/examples/syntax/weirdo.cod) for edge cases such as `#` in strings, `//` versus `/`, contextual words used as names, and type arguments versus indexing across comments. The TextMate grammar is available in [`cod-project/toolchain/syntax`](https://github.com/complyue/cod-project/tree/main/toolchain/syntax).
 
 The Zed grammar, queries, installer, and theme were migrated from [`cod-project` at `8b02ba15`](https://github.com/complyue/cod-project/tree/8b02ba1514fed19b2e2217de2794b3abcc94691d/toolchain/syntax).
