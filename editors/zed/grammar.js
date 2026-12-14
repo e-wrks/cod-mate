@@ -23,8 +23,8 @@ module.exports = grammar({
     // select the context without starting a match at every ordinary name.
     identifier: $ => choice(
       $._word, '_', 'action', 'and', 'bits', 'by', 'crt', 'default', 'enum', 'exception', 'extends',
-      'fallthrough', 'from', 'handle', 'init', 'noreuse', 'or', 'own', 'postpon', 'raw',
-      'rethrow', 'reuse', 'static', 'throwing', 'throws',
+      'fallthrough', 'from', 'handle', 'infix', 'init', 'left', 'nonassoc', 'noreuse', 'or',
+      'own', 'postpon', 'raw', 'rethrow', 'reuse', 'right', 'static', 'throwing', 'throws', 'view',
     ),
     symbol: _ => /@[a-zA-Z_][a-zA-Z_0-9]*/,
     comment: _ => /#[^\r\n]*/,
@@ -45,28 +45,28 @@ module.exports = grammar({
     null_literal: _ => 'null',
     builtin_type: _ => choice(
       'bool', 'void', '⊥', 'Int32', 'Int64', 'UInt8', 'UInt32', 'UInt64', 'Float32', 'Float64',
-      'String', 'CString',
+      'String', 'CString', 'Rune',
     ),
     keyword: _ => choice(
       'array', 'as', 'assert', 'behave', 'break', 'capacity', 'case', 'catch',
       'const', 'continue', 'conversion', 'data', 'defer', 'effect', 'else',
       'export', 'fallback', 'finally', 'for', 'func', 'function',
-      'global', 'here', 'if', 'import', 'in', 'is', 'isa', 'make',
+      'global', 'here', 'if', 'import', 'in', 'is', 'isa', 'knowhow', 'make',
       'mixin', 'not', 'of', 'owner', 'perform', 'proc', 'procedure',
       'ptr', 'ref', 'region', 'return', 'returning', 'self', 'super', 'symbol', 'throw',
       'touch', 'try', 'type', 'typeof', 'unit', 'units', 'using',
-      'val', 'var', 'where', 'with', 'yield', 'yields',
+      'val', 'var', 'where', 'while', 'with', 'yield', 'yields',
     ),
     builtin_function: _ => choice('cause_at', 'deref', 'scalar'),
     pipeline_operator: _ => choice('|>', '<|', '!>', '<!', '$>', '<$'),
     reserved_operator: _ => '//',
     operator: _ => choice(
-      '<-:+', '<-:-', '<-:*', '<-:/', '<-:%', '>>=', '<$>', '<&>', '<|>', '·',
+      '<-:+', '<-:-', '<-:*', '<-:/', '<-:%', '>>=', '<$>', '<&>', '<|>', '·', '$', '\\', '::',
       '<=>', '<->', '...', '..=', '->', '<-', '<:', ':=', '=:', '=>', '..', '==', '!=', '<=',
       '>=', '&&', '||', '++', '+', '-', '*', '/', '%', '<', '>', '=', '!', '|',
     ),
     // Exact known spellings win ties; otherwise keep the whole run intact.
-    operator_run: _ => /[!$%&*+\-./:<=>|·]+/,
+    operator_run: _ => /[!$%&*+\-./:<=>\\|·]+/,
     delimiter: _ => choice(';', ',', ':', '.'),
   },
 });
