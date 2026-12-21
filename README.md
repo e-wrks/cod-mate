@@ -4,6 +4,7 @@ Developer tooling and editor integrations for [CoD](https://github.com/e-wrks/co
 
 ## Available now
 
+- [Agent skills for CoD](skills/README.md) cover programming, library design, application development and code review. The application skill teaches the human and agent to work together as the domain author. [Link skills across projects](skills/README.md#use-across-projects) for Codex, Claude Code and other compatible agents.
 - [Zed syntax preview](editors/zed/README.md) for `.cod` files, with Tree-sitter highlighting, bracket matching, and the optional CoD Dark theme.
 
 ## Planned tooling
