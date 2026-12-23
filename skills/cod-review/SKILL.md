@@ -32,7 +32,7 @@ The smallest correction for a fixed rate is `with_handling() { 7:UInt64 }`. A bo
 
 ## Follow the changed path
 
-- Start at the public use, including the selected imports, actual owners, dynamic supplies and permitted exits. Use the [semantic review](references/semantic-review.md) sections relevant to the change.
+- Start at the public use, including the selected imports, actual owners, dynamic supplies and permitted exits. Use the [semantic review](references/semantic-review.md) sections relevant to the change, including [discard and cleanup](references/semantic-review.md#which-invocation-discards-the-result) from v0.8.1.
 - Look for a [case that separates plausible readings](references/counterexamples.md). Prefer an existing client or a minimal change to its input. For an effect such as sending a request, observe the operation even if both paths return the same value.
 - Review the reasoning behind the implementation independently of its examples. Add a regression check only for a concrete observable fault with an independently justified expectation. Keep an unresolved business rule visible.
 - Report findings in order of consequence. Give the source location, affected caller, triggering case, expected and actual or predicted behavior, and the smallest correction that preserves the rest of the contract. Distinguish a behavioral bug, invalid source, a tool limitation and a style issue. State material gaps in coverage even when no fault was found.

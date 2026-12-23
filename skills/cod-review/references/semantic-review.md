@@ -24,6 +24,14 @@ For a callback, name the supplying invocation and the receiving call. Trace norm
 
 [Action contracts](https://github.com/e-wrks/cod-lang/blob/v0.7.1/spec/Calls.md#capability-contracts-for-actions) · [Return state](https://github.com/e-wrks/cod-lang/blob/v0.7.1/spec/ResultsAndCleanup.md#deferred-failures-and-return-state)
 
+## Which invocation discards the result?
+
+With [CoD v0.8.1](https://github.com/e-wrks/cod-lang/blob/v0.8.1/spec/ResultsAndCleanup.md#normal-tails-in-a-void-context), compare `{{ read() }}:void` with `visit() {{ read() }}:void`. The first establishes a void invocation. In the second, the suffix discards the call. The selected `here` formal determines what the body must supply. Keep overload selection and existing callable signatures independent of these discards.
+
+- In a void context, check each normal tail independently. A value used as an argument still needs a compatible result. A void destination rejects `return sample()` when the operand returns a value. Accept `return sample():void`.
+- For a loan that ends locally, check every actual access. Discard alone adds no read or outgoing lifetime. For a fresh owning result, check one disposal before the enclosing deferred work and preserve any failure.
+- In a void invocation, reject a deferred payload or result-owner pattern. `if returning ()` still observes an ordinary normal completion. In a single-brace group, identify the surrounding invocation that owns the defer.
+
 ## What can another party observe?
 
 Find the first externally visible mutation or request. Trace a later failure from there. Check whether the next reader sees the last complete result, an intended partial result or unintended intermediate state. If a claim depends on an external acknowledgement or a particular source revision, say which one.

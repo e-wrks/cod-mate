@@ -45,7 +45,7 @@ Start a fresh session in an unrelated project and check the agent's skill list. 
 
 ## Scope and evidence
 
-The examples target [CoD v0.7.1](https://github.com/e-wrks/cod-lang/blob/v0.7.1/spec/README.md). Use the project's selected release for its rules. [Idiomatic CoD](https://github.com/e-wrks/cod-lang/blob/main/docs/IdiomaticCoD.md) explains the decisions behind the source. The [bootstrap compiler](https://github.com/e-wrks/cod-seed) implements a subset. Linking skills installs no tools.
+The complete examples target [CoD v0.7.1](https://github.com/e-wrks/cod-lang/blob/v0.7.1/spec/README.md). The [normal tail idiom](cod-programming/references/source-idioms.md#decide-who-needs-the-normal-result) and [review guidance](cod-review/references/semantic-review.md#which-invocation-discards-the-result) are marked for v0.8.1. Use the project's selected release for its rules. [Idiomatic CoD](https://github.com/e-wrks/cod-lang/blob/main/docs/IdiomaticCoD.md) explains the decisions behind the source. The [bootstrap compiler](https://github.com/e-wrks/cod-seed) implements a subset. Linking skills installs no tools.
 
 To check the examples with a booter, follow [Checking and running](cod-programming/references/checking-and-running.md). Use a fresh project for each skill. The library example has two files. The other three use a single `__main__.cod`.
 
