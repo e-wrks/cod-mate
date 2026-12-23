@@ -28,7 +28,7 @@ pick();
 
 ## Choose the source form
 
-1. Locate the entry or public caller and the project's language version. Use the corresponding released specification. The examples here target [CoD v0.7.1](https://github.com/e-wrks/cod-lang/blob/v0.7.1/spec/README.md).
+1. Locate the entry or public caller and the project's language version. Use the corresponding released specification. The picker targets [CoD v0.7.1](https://github.com/e-wrks/cod-lang/blob/v0.7.1/spec/README.md). Apply the [void tail guidance](references/source-idioms.md#decide-who-needs-the-normal-result) from v0.8.1.
 2. For a binding, distinguish the slot, its selected target, any copied bits and the actual owner keeping them live. Check who can rebind, write, allocate and release. For a borrowed result, follow the target through cleanup to the caller's last use.
 3. For a call, read the selected declaration. Work out which arguments are values, loans or synchronous bodies, which supplies are required at invocation and where each exit goes. Keep public contracts intact when simplifying expressions.
 4. Use [source idioms](references/source-idioms.md) for literal context, generic clauses, constructors, callback braces and statement boundaries. Consult [habits to drop](references/habits-to-drop.md) when translating an idiom from another language.

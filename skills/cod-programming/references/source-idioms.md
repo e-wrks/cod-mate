@@ -17,6 +17,22 @@ An ordinary `return next()` calls `next` before the returning invocation's clean
 
 [Control destinations](https://github.com/e-wrks/cod-lang/blob/main/docs/IdiomaticCoD.md#preserve-the-intended-control-destination) · [Explicit tail transfer](https://github.com/e-wrks/cod-lang/blob/v0.7.1/spec/ResultsAndCleanup.md#explicit-tail-transfer)
 
+## Decide who needs the normal result
+
+For [CoD v0.8.1](https://github.com/e-wrks/cod-lang/blob/v0.8.1/spec/ResultsAndCleanup.md#normal-tails-in-a-void-context), check the selected signature first. A void function, a procedure finishing normally, or an inline or trailing `here` body expected to give void can omit `:void` on its normal tail. Each terminal alternative can discard its own result. An inferred function still needs independent result evidence.
+
+In a parser procedure, `continue_with` takes `here next() -> void`. The callback discards one Boolean. The procedure discards the other.
+
+```cod
+continue_with(run, issue) {{
+    expect_chunk(run, bytes, issue, "x")
+}}
+```
+
+For an independent block whose result would otherwise be inferred, write `{ ... }:void` or `{{ ... }}:void` when you need void. A suffix after a trailing callback applies to the entire call. Keep an explicit `return sample():void` when leaving a void invocation early with a value-producing operation. Preserve the original destination of every `return`, `continue` and `break`.
+
+Check both declarations and execution when the caller permits it. An [earlier booter](https://github.com/e-wrks/cod-lang/issues/145) accepted the unannotated parser client in declaration checking and rejected it during `--run`. Report any required workaround with the compiler revision.
+
 ## Keep the parse stable
 
 Use `#` for comments. Keep field, enum member and receiving lists comma-separated. In executable blocks, omit a semicolon when the boundary is clear. Keep a separator if a following group could attach to the preceding expression. Moving it onto another line leaves the same tokens. Preserve callable and callback grouping when wrapping lines at 100 columns.
