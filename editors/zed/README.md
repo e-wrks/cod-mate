@@ -1,6 +1,6 @@
 # CoD syntax preview for Zed
 
-CoD Preview registers `.cod` files and provides Tree-sitter highlighting and bracket matching. It recognizes tokens and balanced groups, not declaration validity or operator roles. Highlighting a form does not mean a bootstrap compiler accepts it.
+CoD Preview registers `.cod` files and provides Tree-sitter highlighting and bracket matching for [CoD v0.8.3](https://github.com/e-wrks/cod-lang/blob/v0.8.3/spec/Source.md). It recognizes tokens, balanced groups and common declaration contexts. It does not resolve names, validate declarations or determine operator roles. Highlighting a form does not mean a bootstrap compiler accepts it.
 
 ## Install in local Zed
 
@@ -50,6 +50,10 @@ Select **CoD Dark** with `theme selector: toggle`. No `theme_overrides` are need
 
 ## Check grammar changes
 
-Open [`showcase.cod`](https://github.com/e-wrks/cod-lang/blob/main/examples/syntax/showcase.cod) for ordinary CoD and [`weirdo.cod`](https://github.com/e-wrks/cod-lang/blob/main/examples/syntax/weirdo.cod) for edge cases such as `#` in strings, `//` versus `/`, contextual words used as names, and type arguments versus indexing across comments. The TextMate grammar is available in [`cod-project/toolchain/syntax`](https://github.com/complyue/cod-project/tree/main/toolchain/syntax).
+Open [`showcase.cod`](https://github.com/e-wrks/cod-lang/blob/v0.8.3/examples/syntax/showcase.cod) for ordinary CoD and [`weirdo.cod`](https://github.com/e-wrks/cod-lang/blob/v0.8.3/examples/syntax/weirdo.cod) for edge cases such as `#` in strings, `//` versus `/`, contextual words used as names, and type arguments versus indexing across comments. The TextMate grammar is available in [`cod-project/toolchain/syntax`](https://github.com/complyue/cod-project/tree/main/toolchain/syntax).
+
+Check that `forall` is a declaration keyword only on the second occurrence in `func forall(x:T) -> T forall [T] { return x }`. In `val while变量 <- 金额·税率`, the keyword prefix stays inside the name and `·` separates two names. In `甲⊗+乙`, the operator is one token.
+
+The [Unicode name and operator rules](https://github.com/e-wrks/cod-lang/blob/v0.8.3/spec/Source.md#unicode-names-and-operator-characters) use Unicode 18.0.0. The installer uses the checked-in `unicode.js` offline. To regenerate it, put [DerivedCoreProperties.txt](https://www.unicode.org/Public/18.0.0/ucd/DerivedCoreProperties.txt) and [DerivedGeneralCategory.txt](https://www.unicode.org/Public/18.0.0/ucd/extracted/DerivedGeneralCategory.txt) in one directory and run `node editors/zed/generate-unicode.js <directory>` from the repository root. See [Unicode License v3](unicode.LICENSE).
 
 The Zed grammar, queries, installer, and theme were migrated from [`cod-project` at `8b02ba15`](https://github.com/complyue/cod-project/tree/8b02ba1514fed19b2e2217de2794b3abcc94691d/toolchain/syntax).

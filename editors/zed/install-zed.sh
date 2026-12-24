@@ -45,7 +45,7 @@ mkdir -p "$syntax_dir/.local"
 stage=$(mktemp -d "$syntax_dir/.local/zed-build.XXXXXXXX")
 trap 'rm -rf "$stage"' EXIT
 trap 'exit 1' HUP INT TERM
-cp "$syntax_dir/grammar.js" "$stage/grammar.js"
+cp "$syntax_dir/grammar.js" "$syntax_dir/unicode.js" "$stage/"
 (
     cd "$stage"
     "$cli" generate --abi 14
@@ -53,7 +53,7 @@ cp "$syntax_dir/grammar.js" "$stage/grammar.js"
 )
 
 mkdir -p "$bundle/grammars" "$bundle/languages/cod" "$installed"
-cp "$syntax_dir/extension.toml" "$bundle/extension.toml"
+cp "$syntax_dir/extension.toml" "$syntax_dir/unicode.LICENSE" "$bundle/"
 cp "$syntax_dir/languages/cod/"* "$bundle/languages/cod/"
 mv "$stage/cod.wasm" "$bundle/grammars/cod.wasm"
 if [ ! -L "$link" ]; then

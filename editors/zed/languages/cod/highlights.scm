@@ -8,11 +8,16 @@
 (null_literal) @constant.builtin
 (builtin_type) @type.builtin
 (builtin_function) @function
+(quantifier) @keyword.declaration.cod
+(singleton) @keyword.allocation.cod
 (symbol) @variable.special.cod-symbol
 
 ; Only color names as types in recognizable syntax positions. Bare calls,
 ; argument arrows, and module selections do not identify a type.
 (identifier) @variable.cod
+
+((identifier "source_location") @function
+  . (comment)* . (parenthesized "(" . (comment)* . ")"))
 
 ; Only the initial default group can carry a module doclet.
 (source_file
@@ -26,20 +31,22 @@
   . (comment)* . (multiline_string) @comment.doc
   . (comment)* . (identifier "default")?
   . (comment)* . (keyword "export")?
-  . (comment)* . (identifier "own")?
   . (comment)* . (keyword "const")?
   . (comment)* . [(keyword ["func" "function" "proc" "procedure" "here" "data" "type" "array" "unit" "region" "symbol" "knowhow"])
-                  (identifier ["enum" "handle" "view"])])
+                  (identifier ["enum" "handle" "view" "cap" "functor"])
+                  ((identifier) . (comment)* . (operator "::") . (comment)* . (identifier "functor"))
+                  ((quantifier "∃")? . (comment)* . (bracketed) . (comment)* . (keyword ["func" "proc"]))])
 
 ; Match adjacent siblings directly so each closing block can start a new match.
 ([(block) (delimiter ";")]
   . (comment)* . (multiline_string) @comment.doc
   . (comment)* . (identifier "default")?
   . (comment)* . (keyword "export")?
-  . (comment)* . (identifier "own")?
   . (comment)* . (keyword "const")?
   . (comment)* . [(keyword ["func" "function" "proc" "procedure" "here" "data" "type" "array" "unit" "region" "symbol" "knowhow"])
-                  (identifier ["enum" "handle" "view"])])
+                  (identifier ["enum" "handle" "view" "cap" "functor"])
+                  ((identifier) . (comment)* . (operator "::") . (comment)* . (identifier "functor"))
+                  ((quantifier "∃")? . (comment)* . (bracketed) . (comment)* . (keyword ["func" "proc"]))])
 
 ; Sum constructors follow the head's `=` or a preceding alternative.
 ([((keyword "data") . (comment)* . (identifier) . ((comment)* . (bracketed))?
@@ -68,6 +75,26 @@
   . (comment)*
   . (identifier) @type.cod)
 
+(source_file
+  (keyword "region") . (comment)* . (identifier) @type.cod . (comment)* . (block))
+
+; A qualified functor still declares a type. T::functor() is just a call.
+(source_file
+  (identifier "functor") @keyword.declaration.cod
+  . (comment)* . (identifier) @type.cod . (comment)* . (parenthesized))
+
+((keyword "make") . (comment)* . (singleton) . (comment)* . (identifier) @type.cod)
+
+(source_file
+  (identifier "cap") @keyword.declaration.cod
+  . (comment)* . (identifier) @type.cod
+  . ((comment)* . (identifier "extends") @keyword.declaration.cod
+     . (comment)* . (identifier) @type.cod
+     . ((comment)* . (delimiter ",") . (comment)* . (identifier) @type.cod)*)?
+  . (comment)* . [(block) (delimiter ";")])
+
+((identifier "view") @keyword.declaration.cod . (comment)* . [(keyword "symbol") (symbol)])
+
 ; A view head names a type. Reception and formal parameters name a binding.
 (source_file
   (identifier "view") @keyword.declaration.cod
@@ -87,11 +114,23 @@
   . (comment)* . (parenthesized "(" . (comment)*
     . [(operator) (operator_run) (pipeline_operator)] . (comment)* . ")"))
 
-; Knowhow operations can publish their own names independently of the head.
+; A relation may have only mappings or symbolic operations in its body.
 (source_file
   (keyword "knowhow") . (comment)* . (identifier)
   . (comment)* . (bracketed)
-  . ((comment)* . (keyword "where") . (comment)* . (block))?
+  . (comment)* . [((identifier "reduces") @keyword.declaration.cod
+                   . (comment)* . (identifier "to") @keyword.declaration.cod)
+                  ((identifier "defaults") @keyword.declaration.cod
+                   . (comment)* . (identifier "via") @keyword.declaration.cod)]
+  . (comment)* . (identifier) @type.cod
+  . (comment)* . (bracketed (identifier)* @type.cod))
+
+; Knowhow operations can publish their own names independently of the head.
+(source_file
+  (keyword "knowhow") . (comment)* . (identifier) . (comment)* . (bracketed)
+  . ((comment)* . (identifier "defaults") . (comment)* . (identifier "via")
+     . (comment)* . (identifier) . (comment)* . (bracketed))?
+  . ((comment)* . [(quantifier "∀") (identifier "forall")] . (comment)* . (bracketed))?
   . (comment)* . (block
     ((multiline_string) @comment.doc . (comment)*)?
     . ((identifier "default") @keyword.module.cod . (comment)*)?
@@ -132,9 +171,9 @@
   (identifier "postpon") @keyword.control.cod
   . (comment)* . [(block) (keyword "catch")])
 
-; Only the module-level field policy head uses `reuse` as a keyword.
+; Both field policies are contextual, including across comments.
 (source_file
-  (identifier "reuse") @keyword.declaration.cod
+  (identifier ["reuse" "transfer"]) @keyword.declaration.cod
   . (comment)* . (identifier) @type.cod
   . (comment)* . (block))
 
@@ -149,7 +188,7 @@
   . ((comment)* . (delimiter ",") . (comment)* . (identifier) @type.cod
      . ((comment)* . (bracketed (identifier)* @type.cod))?)*)
 
-; `extends` is an identifier except in a product declaration head.
+; A product has one storage parent, unlike a cap's list of super-caps.
 (source_file
   (keyword "data")
   . (comment)*
@@ -168,7 +207,7 @@
     . ((comment)* . (bracketed (identifier)* @type.cod))? . (comment)* . ")")
   . (comment)* . [(delimiter ".") (operator "::")])
 
-; `::` qualifies by type; `.` alone does not establish the receiver's type.
+; Types, knowhow heads and caps qualify with `::`, unlike value receivers.
 ((identifier) @type.cod
   . ((comment)* . (bracketed (identifier)* @type.cod))?
   . (comment)* . (operator "::"))
@@ -208,29 +247,27 @@
   . (comment)*
   . (bracketed [(identifier) @type.cod (bracketed (identifier) @type.cod)]))
 
-(source_file
-  (keyword ["data" "array" "type"])
-  . (comment)* . (identifier)
-  . (comment)* . (bracketed
-    (identifier "bits") @keyword.declaration.cod
-    . (comment)* . (identifier) @type.cod))
 
-((keyword "where")
-  . (comment)* . (block
-    (identifier "bits") @keyword.declaration.cod
-    . (comment)* . (identifier) @type.cod))
+; Named call arguments can include a placement override, as in here -> there.
+((parenthesized) . (comment)* . (keyword "where")
+  . (comment)* . (bracketed [(identifier) @type.cod (bracketed (identifier) @type.cod)]))
 
-((keyword "where")
-  . (comment)* . (block
-    ["{" (delimiter ",")] . (comment)* . (identifier) @type.cod
-    . (comment)* . (bracketed (identifier)* @type.cod)))
+((builtin_type "Type") . (comment)* . (bracketed
+  [(identifier) @type.cod (bracketed (identifier) @type.cod)]))
 
-; A nominal bound names both a type parameter and an applied type.
-((keyword "where")
-  . (comment)* . (block
-    (identifier) @type.cod . (comment)* . (operator "<:")
-    . (comment)* . (identifier) @type.cod
-    . ((comment)* . (bracketed (identifier) @type.cod))?))
+
+((bracketed
+   "[" . (comment)* . (identifier "arg") @keyword.declaration.cod
+   . (comment)* . (identifier) @type.cod . (comment)* . (delimiter ",")
+   . (comment)* . (identifier) @type.cod . (comment)* . (operator "->")
+   . (comment)* . (identifier) @type.cod)
+  . (comment)* . (identifier "action"))
+
+((bracketed
+   (keyword "owner") . (comment)* . (identifier "set") @keyword.declaration.cod
+   . (comment)* . (identifier) @type.cod)
+  . (comment)* . (keyword ["func" "proc"]))
+
 
 ; With two bracket groups, the second names the index domain.
 (source_file
@@ -256,10 +293,6 @@
   . (comment)* . (operator "=:")
   . (comment)* . (identifier) @type.cod)
 
-((keyword "where")
-  . (comment)* . (block
-    ["{" (delimiter ",")] . (comment)* . (identifier) @type.cod
-    . (comment)* . [(delimiter ",") "}"]))
 
 ((keyword ["make" "isa"])
   . (comment)*
@@ -269,7 +302,7 @@
   (#not-eq? @type.cod "handle")
   (#not-eq? @type.cod "own"))
 
-((keyword ["func" "function" "proc" "procedure" "here"])
+([(keyword ["func" "function" "proc" "procedure" "here"]) (identifier "functor")]
   . (comment)*
   . ((keyword "symbol") . (comment)*)?
   . ([(identifier) (builtin_type) (parenthesized)] . (comment)*
@@ -280,6 +313,7 @@
   . (comment)*
   . (operator "->")
   . (comment)*
+  . ((bracketed (keyword "owner")) . (comment)*)?
   . ((keyword ["ref" "ptr" "val" "const"]) . (comment)*)*
   . (identifier) @type.cod
   . (bracketed [(identifier) @type.cod (bracketed (identifier) @type.cod)])?
@@ -318,7 +352,10 @@
   . (comment)* . (bracketed (identifier) @type.cod))
 
 ; Special owner names and policy selections are contextual.
-((keyword "in") . (comment)* . (identifier ["static" "crt" "handle"]) @constant.builtin)
+((keyword "in") . (comment)* . (identifier ["static" "crt" "handle" "there"]) @constant.builtin)
+
+((keyword "where") . (comment)* . (bracketed
+  (operator "->") . (comment)* . (identifier "there") @constant.builtin))
 
 ((keyword "make")
   . (comment)* . [(identifier) (keyword "array") (builtin_type)]
@@ -341,7 +378,7 @@
 
 ; Recognize written ownership and native-resource heads, not bare names.
 ((identifier "own") @keyword.declaration.cod
-  . (comment)* . [(keyword ["region" "func" "proc"]) (identifier ["handle" "exception"])])
+  . (comment)* . [(keyword "region") (identifier ["handle" "exception"])])
 
 (source_file
   (identifier "handle") @keyword.declaration.cod
@@ -440,6 +477,8 @@
     [(identifier) @type.cod (bracketed (identifier) @type.cod)]*
     (operator "->")
     [(identifier) @type.cod (bracketed (identifier) @type.cod)]*)
+  . ((comment)* . (keyword "with") . (comment)* . (identifier) @type.cod
+     . ((comment)* . (bracketed (identifier) @type.cod))?)?
   . ((comment)* . (identifier "throwing") @keyword.control.cod
      . (comment)* . (identifier) @type.cod
      . ((comment)* . (delimiter ",") . (comment)* . (identifier) @type.cod)*)?
@@ -458,6 +497,27 @@
   . (comment)* . (identifier)
   . ((comment)* . (keyword "in") . (comment)* . (identifier))?
   . (comment)* . (operator "="))
+
+; Invocation binders inside action signatures override the general type captures.
+; Require a preceding signature component for ASCII forall: `-> forall[T]`,
+; `return forall[i]` and `func forall(...)` are not clauses.
+([(quantifier "∀")
+  ([(parenthesized) (bracketed) (identifier) (builtin_type) (symbol)]
+    . (comment)* . (identifier "forall") @keyword.declaration.cod)]
+  . (comment)* . (bracketed [(identifier) @type.cod (bracketed (identifier) @type.cod)]))
+
+; Kind markers require a following binder, not just the spelling in an index.
+(bracketed
+  ["[" (delimiter ",")] . (comment)* . (identifier ["bits" "cap" "view"]) @keyword.declaration.cod
+  . (comment)* . (identifier) @type.cod)
+
+((keyword "owner") . (comment)* . (identifier "there") @constant.builtin)
+
+((operator "->") . (comment)* . (bracketed
+  (keyword "const") . (comment)* . (keyword "owner")
+  . (comment)* . (identifier) @type.cod
+  . (comment)* . (identifier "within") @keyword.declaration.cod
+  . (comment)* . [(identifier) @type.cod (parenthesized (identifier) @type.cod)]))
 
 ; More specific keyword patterns follow the generic fallback.
 (keyword) @keyword
