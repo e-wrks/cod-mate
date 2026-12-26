@@ -59,7 +59,7 @@
 (block
   ["{" (delimiter ",")] . (comment)* . (multiline_string) @comment.doc
   . (comment)* . ((keyword ["const" "val" "ref" "ptr"]) . (comment)*)*
-  . (identifier) . (comment)* . (delimiter ":"))
+  . [(identifier) (keyword ["val" "ref" "ptr" "const"])] . (comment)* . (delimiter ":"))
 
 (source_file
   (identifier "enum") . (comment)* . (identifier)
@@ -67,6 +67,12 @@
   . (comment)* . (block
     ["{" (delimiter ",")] . (comment)* . (multiline_string) @comment.doc
     . (comment)* . (identifier)))
+
+; Let a declaration head below override the group reading in `data default {}`.
+(source_file
+  (identifier "default") @keyword.module.cod
+  . (comment)*
+  . [(block) (keyword "export")])
 
 ; Match exact tokens in the tree before trying sibling branches. Broad text
 ; predicates here can exhaust Zed's query match limit on a full module.
@@ -145,12 +151,7 @@
   . (comment)*
   . (delimiter ":"))
 
-; Module publication, numeric defaults, and predecessor delegation have distinct heads.
-(source_file
-  (identifier "default") @keyword.module.cod
-  . (comment)*
-  . [(block) (keyword "export")])
-
+; Numeric defaults and predecessor delegation have distinct heads.
 (source_file
   (identifier "default") @keyword.declaration.cod
   . (comment)* . (builtin_type ["Int32" "Int64" "UInt8" "UInt32" "UInt64" "Float32" "Float64"]))
@@ -307,7 +308,7 @@
   . ((keyword "symbol") . (comment)*)?
   . ([(identifier) (builtin_type) (parenthesized)] . (comment)*
      . ((bracketed) . (comment)*)? . [(delimiter ".") (operator "::")] . (comment)*)?
-  . [(identifier) (parenthesized) (symbol)]?
+  . [(identifier) (keyword ["val" "ref" "ptr" "const"]) (parenthesized) (symbol)]?
   . (comment)*
   . (parenthesized)
   . (comment)*
@@ -537,6 +538,19 @@
 (keyword "make") @keyword.allocation.cod
 (keyword "const") @keyword.modifier.const.cod
 (keyword ["export" "import" "mixin" "using"]) @keyword.module.cod
+
+; A field or parameter name precedes its colon, unlike a mode or access modifier.
+((keyword ["val" "ref" "ptr" "const"]) @variable.cod
+  . (comment)* . (delimiter ":"))
+
+([(delimiter ".") (keyword ["return" "func" "function" "proc" "procedure"])]
+  . (comment)* . (keyword ["val" "ref" "ptr" "const"]) @variable.cod)
+
+; The semicolon publishes the existing binding instead of starting a data head.
+(source_file
+  (keyword "export") . (comment)* . (keyword "data") @variable.cod
+  . (comment)* . (delimiter ";"))
+
 (keyword ["is" "isa" "not"]) @operator.cod
 ((keyword "not") . (comment)* . (keyword "in") @operator.cod)
 
