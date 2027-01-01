@@ -70,11 +70,11 @@ comment for verbatim preservation. Expect status 0 and the original diagnostic
 on stderr. After applying the result, use the new revision for diagnostic positions.
 
 [Zed's external formatter](https://github.com/zed-industries/zed/blob/a83ce67129ca2ba66addf5f5707cd2aa775f9f5b/crates/project/src/lsp_store.rs#L2857-L2897)
-checks process success before accepting stdout. The CoD integration still needs
-an editor trial. The [command at f4161b3f](https://github.com/e-wrks/cod/blob/f4161b3fb74ef019afe6f55e0c9d5b1e7bca7cc7/ffe/__main__.cod#L38-L88)
-treats `-` as a path and withholds output for this syntax error. Follow
-[command coverage](https://github.com/e-wrks/cod/blob/main/workloads/README.md#format-a-file)
-before enabling the adapters.
+checks process success before accepting stdout. The [command checks](https://github.com/e-wrks/cod/blob/796424532d4953e21d93c36f03142d5036e2ee97/workloads/ffe/check.py#L742-L791)
+compare this example by file and pipe. The CoD adapters still need an editor
+trial. Change the buffer while formatting and verify the old result is discarded.
+Try an [input without a safe layout](https://github.com/e-wrks/cod/blob/main/workloads/README.md#format-a-file)
+and verify the editor leaves the buffer untouched.
 
 ### Verify the native adapter
 
