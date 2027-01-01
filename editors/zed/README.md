@@ -2,6 +2,11 @@
 
 CoD Preview registers `.cod` files and provides Tree-sitter highlighting and bracket matching for [CoD v0.13.1](https://github.com/e-wrks/cod-lang/blob/v0.13.1/spec/Source.md). It recognizes tokens, balanced groups and common declaration contexts. It does not resolve names, validate declarations or determine operator roles. Highlighting a form does not mean a bootstrap compiler accepts it.
 
+Keep this preview available while the [shared highlighting service](../../README.md#editor-integrations)
+is developed. Full language coverage belongs to the production parser. Use the
+[editor checks](../../README.md#verify-the-native-adapter) to identify any remaining
+need for Zed-specific grammar or query changes.
+
 ## Install in local Zed
 
 From the `cod-mate` root on macOS or Linux:
