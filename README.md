@@ -42,6 +42,24 @@ It affects every editor using that provider. Use it sparingly. On the next reque
 retain all syntax coverage even when only one name gained a semantic classification.
 Without refresh support, serve the current answer on the next ordinary request.
 
+### Format the whole document
+
+Offer only [whole-document formatting](https://github.com/e-wrks/cod-lang/blob/main/docs/IdiomaticsGuideline.md#formatting-a-whole-document)
+in Zed and VS Code. The planned adapters pass the entire revision to `ffe`.
+Do not offer range or selection formatting or translate a selection into CLI line ranges.
+
+The editor can replace the whole document or derive minimal edits from the full
+result. Apply either form only to the revision that produced it. If the user has
+typed since then, discard the stale answer. Applying the edits must reproduce the
+complete output exactly. The adapter can compute a diff without requiring one from `ffe`.
+
+For an [unfinished initializer](https://github.com/e-wrks/cod-lang/blob/main/docs/IdiomaticsGuideline.md#formatting-around-an-error)
+between two routines, check that both routines format even with the cursor in
+one of them. The shared production CST identifies the damaged statement and its
+comment for verbatim preservation. Keep the diagnostic. This is the target for
+editor integration. The [current command](https://github.com/e-wrks/cod/blob/90601181d507610fdcac6ea430185affa0791b5f/workloads/README.md#format-a-file)
+still withholds output for this syntax error.
+
 ### Verify the native adapter
 
 These are checks to run before removing support or adding more local grammar rules.
