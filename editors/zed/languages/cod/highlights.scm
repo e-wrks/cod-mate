@@ -16,6 +16,9 @@
 ; argument arrows, and module selections do not identify a type.
 (identifier) @variable.cod
 
+((identifier ["alignment" "capacity"]) @function
+  . (comment)* . (parenthesized))
+
 ((identifier "source_location") @function
   . (comment)* . (parenthesized "(" . (comment)* . ")"))
 
@@ -32,8 +35,9 @@
   . (comment)* . (identifier "default")?
   . (comment)* . (keyword "export")?
   . (comment)* . (keyword "const")?
-  . (comment)* . [(keyword ["func" "function" "proc" "procedure" "here" "data" "type" "array" "unit" "region" "symbol" "knowhow"])
-                  (identifier ["enum" "handle" "view" "cap" "functor"])
+  . (comment)* . [(keyword ["func" "function" "proc" "procedure" "here" "data" "type" "array" "unit" "region" "symbol" "knowhow" "view" "cap"])
+                  ((keyword ["val" "ref" "ptr"]) . (comment)* . (symbol))
+                  (identifier ["enum" "handle" "functor"])
                   ((identifier) . (comment)* . (operator "::") . (comment)* . (identifier "functor"))
                   ((quantifier "∃")? . (comment)* . (bracketed) . (comment)* . (keyword ["func" "proc"]))])
 
@@ -43,8 +47,9 @@
   . (comment)* . (identifier "default")?
   . (comment)* . (keyword "export")?
   . (comment)* . (keyword "const")?
-  . (comment)* . [(keyword ["func" "function" "proc" "procedure" "here" "data" "type" "array" "unit" "region" "symbol" "knowhow"])
-                  (identifier ["enum" "handle" "view" "cap" "functor"])
+  . (comment)* . [(keyword ["func" "function" "proc" "procedure" "here" "data" "type" "array" "unit" "region" "symbol" "knowhow" "view" "cap"])
+                  ((keyword ["val" "ref" "ptr"]) . (comment)* . (symbol))
+                  (identifier ["enum" "handle" "functor"])
                   ((identifier) . (comment)* . (operator "::") . (comment)* . (identifier "functor"))
                   ((quantifier "∃")? . (comment)* . (bracketed) . (comment)* . (keyword ["func" "proc"]))])
 
@@ -59,7 +64,7 @@
 (block
   ["{" (delimiter ",")] . (comment)* . (multiline_string) @comment.doc
   . (comment)* . ((keyword ["const" "val" "ref" "ptr"]) . (comment)*)*
-  . [(identifier) (keyword ["val" "ref" "ptr" "const"])] . (comment)* . (delimiter ":"))
+  . (identifier) . (comment)* . (delimiter ":"))
 
 (source_file
   (identifier "enum") . (comment)* . (identifier)
@@ -92,25 +97,25 @@
 ((keyword "make") . (comment)* . (singleton) . (comment)* . (identifier) @type.cod)
 
 (source_file
-  (identifier "cap") @keyword.declaration.cod
+  (keyword "cap")
   . (comment)* . (identifier) @type.cod
   . ((comment)* . (identifier "extends") @keyword.declaration.cod
      . (comment)* . (identifier) @type.cod
-     . ((comment)* . (delimiter ",") . (comment)* . (identifier) @type.cod)*)?
+     . ((comment)* . (delimiter ",") . (comment)* . (identifier) @type.cod)*
+     . ((comment)* . (delimiter ","))?)?
   . (comment)* . [(block) (delimiter ";")])
 
-((identifier "view") @keyword.declaration.cod . (comment)* . [(keyword "symbol") (symbol)])
+; A symbol member identifies a cap qualifier even without `::`.
+((keyword ["import" "using"]) . (comment)* . (string)
+  . (comment)* . (identifier) @type.cod
+  . (comment)* . (block "{" . (comment)* . (symbol)))
 
 ; A view head names a type. Reception and formal parameters name a binding.
 (source_file
-  (identifier "view") @keyword.declaration.cod
+  (keyword "view")
   . (comment)* . (identifier) @type.cod
   . ((comment)* . (bracketed (identifier)* @type.cod))?
   . (comment)* . (block))
-
-((identifier "view") @keyword.declaration.cod
-  . (comment)* . (identifier)
-  . (comment)* . [(operator ":=") (delimiter ":")])
 
 ; Neither the directive nor its associativity words are reserved names.
 (source_file
@@ -136,7 +141,7 @@
   (keyword "knowhow") . (comment)* . (identifier) . (comment)* . (bracketed)
   . ((comment)* . (identifier "defaults") . (comment)* . (identifier "via")
      . (comment)* . (identifier) . (comment)* . (bracketed))?
-  . ((comment)* . [(quantifier "∀") (identifier "forall")] . (comment)* . (bracketed))?
+  . ((comment)* . [(quantifier "∀") (keyword "forall")] . (comment)* . (bracketed))?
   . (comment)* . (block
     ((multiline_string) @comment.doc . (comment)*)?
     . ((identifier "default") @keyword.module.cod . (comment)*)?
@@ -163,7 +168,7 @@
 ((identifier "default") @keyword.control.cod
   . (comment)* . (parenthesized
     "(" . (comment)*
-    . [(operator) (operator_run) (pipeline_operator) (keyword "not") (identifier ["and" "or"])
+    . [(operator) (operator_run) (pipeline_operator) (keyword ["not" "and" "or"])
        ((bracketed "[" . "]") . (operator ["<-" "="])?)]
     . (comment)* . ")")
   . (comment)* . (parenthesized))
@@ -262,7 +267,7 @@
    . (comment)* . (identifier) @type.cod . (comment)* . (delimiter ",")
    . (comment)* . (identifier) @type.cod . (comment)* . (operator "->")
    . (comment)* . (identifier) @type.cod)
-  . (comment)* . (identifier "action"))
+  . (comment)* . (keyword "action"))
 
 ((bracketed
    (keyword "owner") . (comment)* . (identifier "set") @keyword.declaration.cod
@@ -305,10 +310,9 @@
 
 ([(keyword ["func" "function" "proc" "procedure" "here"]) (identifier "functor")]
   . (comment)*
-  . ((keyword "symbol") . (comment)*)?
   . ([(identifier) (builtin_type) (parenthesized)] . (comment)*
      . ((bracketed) . (comment)*)? . [(delimiter ".") (operator "::")] . (comment)*)?
-  . [(identifier) (keyword ["val" "ref" "ptr" "const"]) (parenthesized) (symbol)]?
+  . [(identifier) (parenthesized) (symbol)]?
   . (comment)*
   . (parenthesized)
   . (comment)*
@@ -364,7 +368,7 @@
   . ((comment)* . (parenthesized))?
   . ((comment)* . (keyword "in") . (comment)*
      . [(identifier) (keyword "here") (parenthesized)])?
-  . (comment)* . (identifier "by") @keyword
+  . (comment)* . (keyword "by")
   . (comment)* . [(identifier "noreuse") @constant.builtin (identifier) (keyword "self") (parenthesized)])
 
 ((keyword "in") . (comment)* . (parenthesized
@@ -401,26 +405,11 @@
   . (comment)* . (identifier ["handle" "exception"]) @keyword.declaration.cod
   . (comment)* . (delimiter ":"))
 
-((keyword ["export" "symbol" "import" "using" "mixin"])
-  . (comment)* . (identifier "from") @keyword.module.cod
-  . (comment)* . (string))
-
 ((keyword ["make" "throw"])
   . (comment)* . (identifier "exception")?
   . (comment)* . (identifier) @type.cod
   . (comment)* . (parenthesized)?
-  . (comment)* . (identifier "from") @keyword.declaration.cod)
-
-((identifier "rethrow")
-  . (comment)* . (identifier "from") @keyword.declaration.cod)
-
-((identifier "init") @keyword.declaration.cod
-  . (comment)* . [(identifier) (keyword ["val" "ref" "ptr"])]
-  . (comment)* . [(parenthesized) (identifier)])
-
-(block
-  (identifier "rethrow") @keyword.control.cod
-  . (comment)* . [(delimiter ";") "}"])
+  . (comment)* . (keyword "from"))
 
 ((keyword "of")
   . (comment)* . (block
@@ -429,50 +418,7 @@
       (identifier "fallthrough") @keyword.control.cod
       . (comment)* . [(delimiter ";") "}"])))
 
-((identifier "rethrow") @keyword.control.cod
-  . (comment)* . [(identifier) (keyword)])
-
-([(identifier) (number) (boolean) (null_literal) (parenthesized) (bracketed)]
-  . (comment)* . (identifier ["and" "or"]) @operator.cod
-  . (comment)* . [(identifier) (number) (boolean) (null_literal) (parenthesized) (keyword "not")])
-
-; Match common compound stops without crossing a comma or an unrelated token.
-; `by` is an identifier everywhere else.
-((operator [".." "..="])
-  . (comment)*
-  . (operator ["+" "-"])?
-  . [(identifier) (number) (parenthesized)]
-  . ((comment)* . [
-    ((operator ["+" "-" "*" "/" "%"]) . (comment)* . [(identifier) (number) (parenthesized)])
-    ((delimiter ":") . (comment)* . [(identifier) (builtin_type)])
-  ])*
-  . (comment)*
-  . (identifier "by") @keyword
-  . (comment)*
-  . [(identifier) (number) (parenthesized) (operator ["+" "-"])])
-
-(bracketed
-  (operator [".." "..="])
-  . (comment)*
-  . (identifier "by") @keyword
-  . (comment)*
-  . [(identifier) (number) (parenthesized) (operator ["+" "-"])])
-
-(parenthesized
-  (operator [".." "..="])
-  . (comment)* . (identifier "by") @keyword
-  . (comment)* . [(identifier) (keyword "val")])
-
-(parenthesized
-  (operator [".." "..="])
-  . (comment)* . (keyword "val")
-  . (comment)* . (identifier)
-  . ((comment)* . (delimiter ":") . (comment)* . [(identifier) (builtin_type)] . (parenthesized)?)?
-  . (comment)* . (identifier "by") @keyword
-  . (comment)* . [(identifier) (keyword "val")])
-
-; Action types also fit the generic type patterns above; prefer the declaration scope.
-((identifier "action") @keyword.declaration.cod
+((keyword "action")
   . (comment)* . ((identifier) . (comment)* . (delimiter ":") . (comment)*)?
   . (bracketed
     [(identifier) @type.cod (bracketed (identifier) @type.cod)]*
@@ -483,7 +429,7 @@
   . ((comment)* . (identifier "throwing") @keyword.control.cod
      . (comment)* . (identifier) @type.cod
      . ((comment)* . (delimiter ",") . (comment)* . (identifier) @type.cod)*)?
-  . ((comment)* . (identifier "from") @keyword.declaration.cod
+  . ((comment)* . (keyword "from")
      . (comment)* . [(parenthesized) (identifier) @type.cod])?)
 
 ; A forwarding call method preserves the target's failure and effect parameters.
@@ -491,25 +437,15 @@
   . (comment)* . [(identifier) (builtin_type)]
   . (comment)* . (identifier "throwing") @keyword.control.cod
   . (comment)* . (identifier) @type.cod
-  . (comment)* . (identifier "from") @keyword.declaration.cod
+  . (comment)* . (keyword "from")
   . (comment)* . (identifier) @type.cod)
 
-((identifier "action") @keyword.declaration.cod
-  . (comment)* . (identifier)
-  . ((comment)* . (keyword "in") . (comment)* . (identifier))?
-  . (comment)* . (operator "="))
-
-; Invocation binders inside action signatures override the general type captures.
-; Require a preceding signature component for ASCII forall: `-> forall[T]`,
-; `return forall[i]` and `func forall(...)` are not clauses.
-([(quantifier "∀")
-  ([(parenthesized) (bracketed) (identifier) (builtin_type) (symbol)]
-    . (comment)* . (identifier "forall") @keyword.declaration.cod)]
+([(quantifier "∀") (keyword "forall")]
   . (comment)* . (bracketed [(identifier) @type.cod (bracketed (identifier) @type.cod)]))
 
-; Kind markers require a following binder, not just the spelling in an index.
+; Unlike cap and view, bits is contextual.
 (bracketed
-  ["[" (delimiter ",")] . (comment)* . (identifier ["bits" "cap" "view"]) @keyword.declaration.cod
+  ["[" (delimiter ",")] . (comment)* . [(identifier "bits") @keyword.declaration.cod (keyword ["cap" "view"])]
   . (comment)* . (identifier) @type.cod)
 
 ((keyword "owner") . (comment)* . (identifier "there") @constant.builtin)
@@ -525,13 +461,13 @@
 
 (keyword [
   "assert" "break" "case" "catch" "continue" "defer" "else" "fallback"
-  "finally" "for" "if" "of" "return" "returning" "throw" "try" "while" "yield"
+  "finally" "for" "if" "of" "rethrow" "return" "returning" "throw" "try" "while" "yield"
 ]) @keyword.control.cod
 
 (keyword [
-  "array" "data" "func" "function" "global" "here" "in" "knowhow" "owner"
-  "proc" "procedure" "ptr" "ref" "region" "symbol" "type" "unit"
-  "units" "val" "var" "where" "yields"
+  "action" "array" "cap" "data" "forall" "from" "func" "function" "global" "here" "in"
+  "init" "knowhow" "owner" "proc" "procedure" "ptr" "ref" "region" "symbol" "type" "unit"
+  "units" "val" "var" "view" "where" "yields"
 ]) @keyword.declaration.cod
 
 ((keyword "effect") @keyword.control.cod . (comment)* . (keyword "return"))
@@ -539,19 +475,16 @@
 (keyword "const") @keyword.modifier.const.cod
 (keyword ["export" "import" "mixin" "using"]) @keyword.module.cod
 
-; A field or parameter name precedes its colon, unlike a mode or access modifier.
-((keyword ["val" "ref" "ptr" "const"]) @variable.cod
-  . (comment)* . (delimiter ":"))
-
-([(delimiter ".") (keyword ["return" "func" "function" "proc" "procedure"])]
-  . (comment)* . (keyword ["val" "ref" "ptr" "const"]) @variable.cod)
+((keyword ["export" "symbol" "import" "using" "mixin"])
+  . (comment)* . (keyword "from") @keyword.module.cod
+  . (comment)* . (string))
 
 ; The semicolon publishes the existing binding instead of starting a data head.
 (source_file
   (keyword "export") . (comment)* . (keyword "data") @variable.cod
   . (comment)* . (delimiter ";"))
 
-(keyword ["is" "isa" "not"]) @operator.cod
+(keyword ["and" "or" "is" "isa" "not"]) @operator.cod
 ((keyword "not") . (comment)* . (keyword "in") @operator.cod)
 
 [
@@ -605,8 +538,7 @@
   . (comment)* . (identifier "_") @constant.builtin)
 
 (parenthesized
-  (operator [".." "..="])
-  (identifier "by") . (comment)* . (identifier "_") @constant.builtin)
+  (operator ["/+" "/-"]) . (comment)* . (identifier "_") @constant.builtin)
 
 ((keyword ["func" "function" "proc" "procedure"])
   . (comment)* . [(identifier) (builtin_type) (parenthesized)]

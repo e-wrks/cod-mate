@@ -3,7 +3,8 @@
 const unicode = require('./unicode');
 const initial = 'a-zA-Z_' + unicode.initial;
 const name = `[${initial}][${initial}0-9${unicode.continuationOnly}]*`;
-const operators = String.raw`!$%&*+\-./:<=>\\|` + unicode.operator;
+// ASCII dot starts a fixed delimiter or range/pack token, never an operator run.
+const operators = String.raw`!$%&*+\-/:<=>\\|` + unicode.operator;
 
 module.exports = grammar({
   name: 'cod',
@@ -27,11 +28,11 @@ module.exports = grammar({
     // These spellings stay identifiers; exposing the exact token lets queries
     // select the context without starting a match at every ordinary name.
     identifier: $ => choice(
-      $._word, '_', 'action', 'and', 'arg', 'bits', 'by', 'cap', 'crt', 'default', 'defaults',
-      'enum', 'exception', 'extends', 'fallthrough', 'forall', 'from', 'functor', 'handle',
-      'infix', 'init', 'left', 'nonassoc', 'noreuse', 'or', 'own', 'postpon', 'raw', 'reduces',
-      'rethrow', 'reuse', 'right', 'set', 'source_location', 'static', 'there', 'throwing',
-      'throws', 'to', 'transfer', 'via', 'view', 'within',
+      $._word, '_', 'alignment', 'arg', 'bits', 'capacity', 'crt', 'default', 'defaults',
+      'enum', 'exception', 'extends', 'fallthrough', 'functor', 'handle',
+      'infix', 'left', 'nonassoc', 'noreuse', 'own', 'postpon', 'raw', 'reduces',
+      'reuse', 'right', 'set', 'source_location', 'static', 'there', 'throwing',
+      'throws', 'to', 'transfer', 'via', 'within',
     ),
     symbol: _ => new RegExp('@' + name, 'u'),
     comment: _ => /#[^\r\n]*/,
@@ -55,14 +56,14 @@ module.exports = grammar({
       'String', 'CString', 'Rune', 'Type',
     ),
     keyword: _ => choice(
-      'array', 'as', 'assert', 'behave', 'break', 'capacity', 'case', 'catch',
+      'action', 'and', 'array', 'as', 'assert', 'behave', 'break', 'by', 'cap', 'case', 'catch',
       'const', 'continue', 'conversion', 'data', 'defer', 'effect', 'else',
-      'export', 'fallback', 'finally', 'for', 'func', 'function',
-      'global', 'here', 'if', 'import', 'in', 'is', 'isa', 'knowhow', 'make',
-      'mixin', 'not', 'of', 'owner', 'perform', 'proc', 'procedure',
-      'ptr', 'ref', 'region', 'return', 'returning', 'self', 'super', 'symbol', 'throw',
+      'export', 'fallback', 'finally', 'for', 'forall', 'from', 'func', 'function',
+      'global', 'here', 'if', 'import', 'in', 'init', 'is', 'isa', 'knowhow', 'make',
+      'mixin', 'not', 'of', 'or', 'owner', 'perform', 'proc', 'procedure',
+      'ptr', 'ref', 'region', 'rethrow', 'return', 'returning', 'self', 'super', 'symbol', 'throw',
       'touch', 'try', 'type', 'typeof', 'unit', 'units', 'using',
-      'val', 'var', 'where', 'while', 'with', 'yield', 'yields',
+      'val', 'var', 'view', 'where', 'while', 'with', 'yield', 'yields',
     ),
     quantifier: _ => choice('∀', '∃'),
     singleton: _ => '℩',
@@ -72,7 +73,7 @@ module.exports = grammar({
     operator: _ => choice(
       '<-:+', '<-:-', '<-:*', '<-:/', '<-:%', '>>=', '<$>', '<&>', '<|>', '·', '$', '\\', '::',
       '<=>', '<->', '...', '..=', '->', '<-', '<:', ':=', '=:', '=>', '..', '==', '!=', '<=',
-      '>=', '&&', '||', '++', '+', '-', '*', '/', '%', '<', '>', '=', '!', '|',
+      '>=', '&&', '||', '++', '/+', '/-', '+', '-', '*', '/', '%', '<', '>', '=', '!', '|',
     ),
     // Exact known spellings win ties; otherwise keep the whole run intact.
     operator_run: _ => new RegExp(`[${operators}]+`, 'u'),
