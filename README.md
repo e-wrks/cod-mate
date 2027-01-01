@@ -45,8 +45,18 @@ Without refresh support, serve the current answer on the next ordinary request.
 ### Format the whole document
 
 Offer only [whole-document formatting](https://github.com/e-wrks/cod-lang/blob/main/docs/IdiomaticsGuideline.md#formatting-a-whole-document)
-in Zed and VS Code. The planned adapters pass the entire revision to `ffe`.
-Do not offer range or selection formatting or translate a selection into CLI line ranges.
+in Zed and VS Code. Do not offer range or selection formatting or translate a
+selection into CLI line ranges.
+
+The planned adapters use [`ffe -`](https://github.com/e-wrks/cod-lang/blob/main/docs/IdiomaticsGuideline.md#using-the-formatter-command)
+for unsaved buffers. Send the entire document revision to stdin and close the
+stream. Collect stdout and stderr separately. Wait for process completion.
+
+- On status 0, stdout contains the complete formatted source, even when
+  unchanged. Lexical and syntax diagnostics on stderr describe the input
+  revision. They can accompany a usable replacement.
+- On any nonzero status, keep the buffer and discard stdout. Status 74
+  signals an I/O failure. A failed write can leave a prefix of the document.
 
 The editor can replace the whole document or derive minimal edits from the full
 result. Apply either form only to the revision that produced it. If the user has
@@ -56,9 +66,15 @@ complete output exactly. The adapter can compute a diff without requiring one fr
 For an [unfinished initializer](https://github.com/e-wrks/cod-lang/blob/main/docs/IdiomaticsGuideline.md#formatting-around-an-error)
 between two routines, check that both routines format even with the cursor in
 one of them. The shared production CST identifies the damaged statement and its
-comment for verbatim preservation. Keep the diagnostic. This is the target for
-editor integration. The [current command](https://github.com/e-wrks/cod/blob/90601181d507610fdcac6ea430185affa0791b5f/workloads/README.md#format-a-file)
-still withholds output for this syntax error.
+comment for verbatim preservation. Expect status 0 and the original diagnostic
+on stderr. After applying the result, use the new revision for diagnostic positions.
+
+[Zed's external formatter](https://github.com/zed-industries/zed/blob/a83ce67129ca2ba66addf5f5707cd2aa775f9f5b/crates/project/src/lsp_store.rs#L2857-L2897)
+checks process success before accepting stdout. The CoD integration still needs
+an editor trial. The [command at f4161b3f](https://github.com/e-wrks/cod/blob/f4161b3fb74ef019afe6f55e0c9d5b1e7bca7cc7/ffe/__main__.cod#L38-L88)
+treats `-` as a path and withholds output for this syntax error. Follow
+[command coverage](https://github.com/e-wrks/cod/blob/main/workloads/README.md#format-a-file)
+before enabling the adapters.
 
 ### Verify the native adapter
 
